@@ -1,0 +1,119 @@
+Hello Replit AI. Your task is to generate a complete, fully functional, and visually accurate React application. The application is the eNAM 2.0 Payment Service Module. It must be built with Vite, TypeScript, and Yarn, using PrimeReact for components and Tailwind CSS for utility styling, supplemented by SCSS for global styles and theming.
+
+Follow these instructions precisely to create each file and component. The final application must be responsive and adhere to industry best practices.
+
+1. Project Setup & Configuration
+
+First, set up the project with the necessary configuration files.
+
+package.json: Initialize the project with dependencies for react, primereact, primeicons, react-router-dom, axios, and clsx, along with dev dependencies for Vite, TypeScript, Tailwind, and Sass.
+
+Vite & PostCSS Config: Create standard vite.config.ts and postcss.config.js files.
+
+TypeScript Config: Create a strict tsconfig.json.
+
+Tailwind Config: Create a tailwind.config.js file. In the theme.extend.colors section, add these key colors from the eNAM theme:
+
+primary-green: '#006400'
+
+btn-green: '#00652D'
+
+btn-hover-green: '#004d00'
+
+thin-light-green: '#f0fdf4'
+
+text-dark-gray: '#222222'
+
+text-light-gray: '#666666'
+
+2. Styling and Theming
+
+The application's look and feel must match the provided eNAM 2.0 theme.
+
+Font: Use the 'Inter' font from Google Fonts. Import it in index.html.
+
+SCSS Structure: Create a src/styles directory. Inside, create the following files:
+
+_colors.scss: Populate this file with the full list of $primary-green, $grey-10, $black-80, etc., color variables provided previously.
+
+_common.scss: Populate this with the shared CSS classes like .h2-border-bottom, custom scrollbar styles, and other common rules.
+
+globals.scss: This is the main stylesheet. It should import tailwindcss, the PrimeReact theme, PrimeIcons, the Inter font, and your local _colors.scss and _common.scss files. It should also contain overrides for PrimeReact components (like p-datatable headers) to match the eNAM theme.
+
+3. Mock Data and Services
+
+Simulate the backend API.
+
+Mock JSON: Create a file at public/mock/payments.json. Populate it with at least 6-8 sample payment objects. Each object must conform to the Payment TypeScript interface defined below and include various statuses (Pending, Success, Failed).
+
+API Service: Create src/services/api.ts. Use axios to create two async functions:
+
+getPayments(): Fetches data from /mock/payments.json with a 1-second artificial delay.
+
+processPayment(): Takes orderIds and bank as arguments, waits 2 seconds, and randomly returns a success or failure, simulating a real payment gateway.
+
+4. Data Types and Roles
+
+Establish a strong type system.
+
+TypeScript Interfaces: Create src/types/index.ts. Define the Payment interface with all the specified columns: id, invoiceNo, lotId, serviceName, sellerName, buyerName, orderTimestamp, status, paymentMethod, transactionId, baseAmount, marketFee, taxes, and totalPayableAmount. Also define the User and UserRole types.
+
+Role-Based Access (RBAC): Create src/contexts/AuthContext.tsx. This context should manage the current user's state (name and role). Implement a switchRole function to allow easy testing between ROLE_BUYER_INDIVIDUAL, ROLE_SELLER_INDIVIDUAL, and ROLE_MANDI_ADMIN.
+
+5. Core Components and Layout
+
+Build the reusable UI elements.
+
+Layout: Create a MainLayout.tsx component that includes a static Sidebar.tsx (replicating the look from the screenshot with icons and labels) and an <Outlet /> for the main content.
+
+Bank Icons: Create a component src/components/icons/BankIcons.tsx. Inside, create and export four simple SVG components representing the logos for HDFC, AXIS, IDFC, and SBI.
+
+Status Tag: Create a StatusTag.tsx component that accepts a status prop and displays a styled PrimeReact Tag with different colors for 'Pending', 'Success', and 'Failed'.
+
+6. The Payment Modal (Key Feature)
+
+This is the most critical interactive component.
+
+Create PaymentModal.tsx: This component should be a PrimeReact Dialog.
+
+Functionality:
+
+It receives the list of orders to be paid.
+
+It must display the Total Payable Amount prominently.
+
+It must feature a Bank Selection section.
+
+This section will be a 2x2 grid. Each grid item represents a bank (HDFC, AXIS, IDFC, SBI), displays the corresponding bank logo icon you created, and is clickable.
+
+The selected bank should have a distinct visual style (e.g., a colored border).
+
+The final "Pay Now" button in the modal's footer should be disabled until a bank is selected.
+
+The modal must handle a loading state while the payment is being processed.
+
+7. The Main Page: Payments Dashboard
+
+Bring everything together in src/pages/PaymentsDashboard.tsx.
+
+State Management: Use useState to manage payments, loading, selectedPayments, and the modal's visibility. Use useRef for the PrimeReact Toast component.
+
+Data Fetching: Use useEffect to call the getPayments service when the component mounts or when the user's role changes.
+
+Role-Based View: The component must render different views based on the user's role from useAuth():
+
+Buyer View:
+
+Display a PrimeReact DataTable with checkbox selection.
+
+Include columns for Order ID, Lot ID, Service, Amount, Status, and an Action column.
+
+The Action column contains a "Pay Now" button for pending items, which opens the payment modal for that single item.
+
+A primary header button, "Pay for Selected (X)", should be enabled when one or more rows are checked. This also opens the payment modal with all selected items.
+
+Seller and Admin Views: Display a read-only or comprehensive version of the table without selection or action buttons.
+
+Feedback: Use the PrimeReact Toast component to show success or error messages after a payment attempt.
+
+UI Polish: Ensure loading spinners are shown during data fetching and an empty state message is displayed if no records are found. Include the RoleSwitcher component at the top for easy testing.
